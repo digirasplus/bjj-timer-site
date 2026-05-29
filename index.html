@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="BJJ Round Timer — a customizable interval timer built for Brazilian Jiu-Jitsu, grappling, and MMA training. Free, no ads, no tracking.">
+<meta name="theme-color" content="#0A0A0B">
+<title>BJJ Round Timer — Built for Grapplers</title>
+
+<!-- Open Graph -->
+<meta property="og:title" content="BJJ Round Timer">
+<meta property="og:description" content="Customizable round timer for BJJ, grappling, MMA. Tap counter, session log. Free, no ads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://digirasplus.github.io/bjj-timer-site/">
+<meta property="og:image" content="https://digirasplus.github.io/bjj-timer-site/icon.png">
+
+<style>
+  :root {
+    --bg: #0A0A0B;
+    --surface: #16161A;
+    --surface-2: #1F1F25;
+    --text: #FAFAFA;
+    --text-dim: rgba(255,255,255,0.65);
+    --text-faint: rgba(255,255,255,0.40);
+    --accent: #E63946;
+    --accent-soft: rgba(230,57,70,0.14);
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,10,11,0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-wrap {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 32px; height: 32px; flex-shrink: 0; }
+  .brand-name { font-weight: 700; font-size: 16px; letter-spacing: -0.2px; }
+  .brand-name span { color: var(--text-dim); font-weight: 500; }
+  .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--text-dim); }
+  .nav-links a:hover { color: var(--text); }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 96px 24px 64px;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 600px;
+    background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(40px, 7vw, 76px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  h1 span { color: var(--accent); }
+  .hero-sub {
+    max-width: 620px; margin: 0 auto 36px;
+    font-size: clamp(16px, 2.4vw, 20px);
+    color: var(--text-dim);
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    transition: filter 0.15s, transform 0.08s;
+  }
+  .hero-cta:hover { filter: brightness(0.92); transform: translateY(-1px); }
+  .hero-cta:active { transform: translateY(0); }
+  .hero-meta { display: block; margin-top: 14px; font-size: 13px; color: var(--text-faint); }
+
+  /* Sections */
+  section { padding: 64px 24px; }
+  .section-wrap { max-width: 1120px; margin: 0 auto; }
+  .section-title {
+    font-size: 32px; font-weight: 800; letter-spacing: -0.8px;
+    text-align: center; margin-bottom: 12px;
+  }
+  .section-subtitle {
+    text-align: center; color: var(--text-dim); font-size: 16px;
+    max-width: 600px; margin: 0 auto 48px;
+  }
+
+  /* Features grid */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+  }
+  .feature-icon {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-soft);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    color: var(--accent);
+    font-size: 20px;
+  }
+  .feature h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .feature p { font-size: 14px; color: var(--text-dim); }
+
+  /* Screenshots */
+  .screenshots {
+    background: linear-gradient(180deg, transparent 0%, var(--surface) 50%, transparent 100%);
+  }
+  .ss-row {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 12px 4px 24px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .ss-row::-webkit-scrollbar { height: 8px; }
+  .ss-row::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .ss-item {
+    flex: 0 0 220px;
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .ss-item img { width: 100%; height: auto; display: block; }
+  .ss-caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-faint);
+    padding: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .about-text p { color: var(--text-dim); font-size: 16px; margin-bottom: 14px; }
+  .about-text strong { color: var(--text); font-weight: 600; }
+  .about-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+  }
+  .about-stat dt { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+  .about-stat dd { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+  .about-stat dd:last-child { margin-bottom: 0; }
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  /* Privacy strip */
+  .privacy-strip {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .privacy-strip h3 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .privacy-strip p { color: var(--text-dim); font-size: 15px; max-width: 540px; margin: 0 auto 18px; }
+  .privacy-strip a {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--accent); font-size: 14px; font-weight: 600;
+    border-bottom: 1px dashed var(--accent);
+    padding-bottom: 2px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 48px 24px 64px;
+    color: var(--text-faint);
+    font-size: 13px;
+  }
+  footer a { color: var(--text-dim); }
+  footer a:hover { color: var(--text); }
+  .footer-links { margin-bottom: 14px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 64px 18px 40px; }
+    section { padding: 48px 18px; }
+    .nav-wrap { padding: 12px 18px; }
+    .nav-links { gap: 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-wrap">
+    <a href="#" class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/>
+        <path d="M 32 6 A 26 26 0 1 1 6 32" fill="none" stroke="#E63946" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 20 42 L 38 24" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="32" cy="6" r="2.6" fill="#E63946"/>
+      </svg>
+      <div class="brand-name">BJJ <span>Round Timer</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screens</a>
+      <a href="https://digirasplus.github.io/bjj-timer-privacy/" target="_blank" rel="noopener">Privacy</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">Coming soon to Google Play</div>
+  <h1>Built for the <span>roll.</span></h1>
+  <p class="hero-sub">A customizable interval timer for Brazilian Jiu-Jitsu, grappling, and combat sports. Custom rounds, tap counter, session log. Free. No ads. No tracking.</p>
+  <a class="hero-cta" href="#features">See what's inside →</a>
+  <span class="hero-meta">Android · Free · 100% local · No account required</span>
+</section>
+
+<section id="features">
+  <div class="section-wrap">
+    <h2 class="section-title">Everything you need on the mat</h2>
+    <p class="section-subtitle">Built around how grapplers actually train, not how generic timers are made.</p>
+    <div class="features">
+
+      <div class="feature">
+        <div class="feature-icon">⏱</div>
+        <h3>Custom rounds</h3>
+        <p>1 to 50 rounds, 10 seconds to 60 minutes per round. Or pick from 4 quick presets (5×5, 6×3, 8×2, 10×1).</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">👆</div>
+        <h3>Tap counter</h3>
+        <p>Log submissions, sweeps, or any move during work intervals. One big button. Counts every tap.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">📋</div>
+        <h3>Session log</h3>
+        <p>Last 10 sessions auto-saved on your device. Review rolls, taps, and durations after class.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">🔔</div>
+        <h3>Bell audio cues</h3>
+        <p>Tick beeps in the final seconds. Bell tone on round start. Victory chord on completion.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">🗣</div>
+        <h3>Voice countdown</h3>
+        <p>Optional: hear "three, two, one" before each phase change. Toggle in settings.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>Truly private</h3>
+        <p>No accounts. No internet required after install. No ads. No analytics. No tracking SDKs. Local-only data.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="screenshots" class="screenshots">
+  <div class="section-wrap">
+    <h2 class="section-title">5 screens, zero clutter</h2>
+    <p class="section-subtitle">A dark, OLED-friendly UI that gets out of your way while you train.</p>
+    <div class="ss-row">
+      <figure class="ss-item">
+        <img src="screenshots/01-setup.png" alt="Setup screen with presets and custom controls" loading="lazy">
+        <figcaption class="ss-caption">Setup</figcaption>
+      </figure>
+      <figure class="ss-item">
+        <img src="screenshots/02-prep.png" alt="Prep countdown screen" loading="lazy">
+        <figcaption class="ss-caption">Prep</figcaption>
+      </figure>
+      <figure class="ss-item">
+        <img src="screenshots/03-round.png" alt="Active round with progress ring and clock" loading="lazy">
+        <figcaption class="ss-caption">Round</figcaption>
+      </figure>
+      <figure class="ss-item">
+        <img src="screenshots/04-rest.png" alt="Rest screen showing next round" loading="lazy">
+        <figcaption class="ss-caption">Rest</figcaption>
+      </figure>
+      <figure class="ss-item">
+        <img src="screenshots/05-done.png" alt="Session complete with stats" loading="lazy">
+        <figcaption class="ss-caption">Done</figcaption>
+      </figure>
+      <figure class="ss-item">
+        <img src="screenshots/06-log.png" alt="Session log history" loading="lazy">
+        <figcaption class="ss-caption">Log</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-wrap">
+    <div class="about-grid">
+      <div class="about-text">
+        <h2 class="section-title" style="text-align:left; margin-bottom: 18px;">Why another timer?</h2>
+        <p>Most timer apps are <strong>boxing-first</strong> or generic interval tools. They don't understand how grapplers actually train.</p>
+        <p>BJJ Round Timer is built around the BJJ session: open mat rolling, drilling positions, competition-pace rounds. The <strong>tap counter</strong> alone makes it easier to track submission attempts across an entire session without breaking flow.</p>
+        <p>Drift-free timing, a bell tone on round start (boxing convention), and optional voice countdown for when your eyes are on your partner — not your phone.</p>
+      </div>
+      <dl class="about-stat">
+        <dt>App size</dt>
+        <dd>3.3 MB</dd>
+        <dt>Network requests</dt>
+        <dd>Zero, after install</dd>
+        <dt>Account required</dt>
+        <dd>None</dd>
+        <dt>Tracking SDKs</dt>
+        <dd>None</dd>
+        <dt>Price</dt>
+        <dd>Free</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="privacy-strip">
+  <h3>Your data stays on your device.</h3>
+  <p>We collect nothing. The app has no internet permission for analytics, no advertising IDs, no third-party SDKs. Read the full privacy policy below.</p>
+  <a href="https://digirasplus.github.io/bjj-timer-privacy/" target="_blank" rel="noopener">Read full Privacy Policy →</a>
+</div>
+
+<footer>
+  <div class="footer-links">
+    <a href="https://digirasplus.github.io/bjj-timer-privacy/" target="_blank" rel="noopener">Privacy</a>
+    <a href="mailto:bjj-timer@digiras.com">Contact</a>
+    <a href="#features">Features</a>
+  </div>
+  <div>Made by Digiras Software. &copy; 2026.</div>
+</footer>
+
+</body>
+</html>
